@@ -77,7 +77,7 @@ def _deliver_reel_to_admin(mp4_path: Path, caption_html: str, duration_sec: int)
         log.warning("Admin Reel delivery xatosi: %s", e)
 
 
-def send_video(mp4_path: Path, caption_html: str, duration_sec: int) -> dict:
+def send_video(mp4_path: Path, caption_html: str, duration_sec: int, admin_only: bool = False) -> dict:
     if not TELEGRAM_BOT_TOKEN:
         raise RuntimeError("TELEGRAM_BOT_TOKEN topilmadi!")
 
@@ -87,6 +87,10 @@ def send_video(mp4_path: Path, caption_html: str, duration_sec: int) -> dict:
     if "@marketpulsezk" not in text.lower() and "t.me/marketpulsezk" not in text.lower():
         text += '\n\n📊 <b>MARKETPULSE</b> | <a href="https://t.me/MarketPulseZK">@MarketPulseZK</a>'
     text = to_new_uzbek(text)
+
+    if admin_only:
+        _deliver_reel_to_admin(mp4_path, text, duration_sec)
+        return {"ok": True, "admin_only": True}
 
     with open(mp4_path, "rb") as vf:
         r = requests.post(

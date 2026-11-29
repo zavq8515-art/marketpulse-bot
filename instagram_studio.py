@@ -121,25 +121,26 @@ def _extract_parts(html_text: str) -> tuple[str, str, list[str], tuple[int, int,
 
 
 def format_instagram_caption(html_text: str, kind: str = "FEED") -> str:
-    """Instagram uchun toza, nusxalaşga tayyor izoh + trend hashtaglar."""
+    """Instagram uchun kuchli viral hook, jalb qiluvchi savol va trend hashtaglar bilan tayyor izoh."""
     plain = _strip_html(html_text)
     plain = re.sub(r"📊\s*MARKETPULSE\s*\|\s*@MarketPulseZK", "", plain, flags=re.I).strip()
     plain = re.sub(r"Manba:.*", "", plain, flags=re.I).strip()
     plain = re.sub(r"\n{3,}", "\n\n", plain)
 
+    question = "\n\n💬 Siz bu haqda qanday fikrdasiz? Izohda yozib qoldiring 👇"
     cta = (
-        "\n\n📌 Saqlab qöyiñ va döstlariñizga yuboriñ!"
-        "\n📲 Tezkor real-time tahlillar va bepul Akademiya — Telegram: @MarketPulseZK"
+        "\n\n📌 Postni SAQLAB QÖYIÑ va döstlariñizga yuboriñ!"
+        "\n📲 Kunlik real-time signallar va bepul 100 darslik Akademiya — Telegram: @MarketPulseZK"
     )
     tags = f"\n\n{DEFAULT_HASHTAGS}"
     if kind == "REELS":
         tags += " #reels #reelsuz #moliya60soniya #moliyaviysavodxonlik"
 
-    max_body = 2100 - len(cta) - len(tags)
+    max_body = 2080 - len(question) - len(cta) - len(tags)
     if len(plain) > max_body:
         plain = plain[:max_body].rsplit(" ", 1)[0] + "..."
 
-    return to_new_uzbek(plain + cta + tags)
+    return to_new_uzbek(plain + question + cta + tags)
 
 
 def _draw_bg(w: int, h: int, accent: tuple[int, int, int]) -> Image.Image:

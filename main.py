@@ -558,6 +558,13 @@ def process_scheduled_features():
             except Exception as e:  # noqa: BLE001
                 log.warning("Korrelyatsiya radarida xato: %s", e)
 
+    # 27. Instagram PRO Studio (faqat admin botiga: 5Y Wealth Chart, Top-10 Titans, Pro Candlestick, 4-Slide Carousel)
+    try:
+        import instagram_pro
+        instagram_pro.process_scheduled_ig_pro()
+    except Exception as e:  # noqa: BLE001
+        log.warning("Instagram Pro Studio jadvalida xato (kanalga ta'sir qilmaydi): %s", e)
+
 
 def run_once():
     if in_quiet_hours():

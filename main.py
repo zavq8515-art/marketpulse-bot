@@ -618,6 +618,7 @@ def main():
     p.add_argument("--monthly-review", action="store_true", help="Oylik katta bozor sarhisobini chiqarish")
     p.add_argument("--pin-nav", action="store_true", help="Kanal navigatsiya postini chiqarib tepaga qadash (Pin)")
     p.add_argument("--correlation-radar", action="store_true", help="Bozor korrelyatsiyasi va anomaliya radarini chiqarish")
+    p.add_argument("--check-ig", action="store_true", help="Instagram Graph API ulanishini tekshirish")
     args = p.parse_args()
     db.init()
 
@@ -737,6 +738,10 @@ def main():
         return
     if args.correlation_radar:
         elite_features.post_correlation_radar()
+        return
+    if args.check_ig:
+        import instagram_api
+        print(instagram_api.check_connection())
         return
 
     missing = [n for n, v in (("GEMINI_API_KEY", GEMINI_API_KEY), ("TELEGRAM_BOT_TOKEN", TELEGRAM_BOT_TOKEN)) if not v]

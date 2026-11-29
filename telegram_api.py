@@ -75,21 +75,56 @@ def _visible_len(html_text):
     return len(re.sub(r"<[^>]+>", "", html_text))
 
 
+# Instagram'ga faqat eng sara vizual ruknlar (infografika, grafik, heatmap, taqvim) avtomatik uzatiladi
+_IG_ELIGIBLE_MARKERS = (
+    "STOCKS HEATMAP",
+    "IQTISODIY TAQVIM",
+    "CHORAKLIK HISOBOTLARI",
+    "ÇORAKLIK HISOBOTLARI",
+    "FEAR &amp; GREED",
+    "TEXNIK TAHLIL GRAFIGI",
+    "GIGANTLAR DUELLI",
+    "FED STAVKA RADARI",
+    "ÖZBEKISTON MOLIYA PULSI",
+    "OYLIK KATTA BOZOR SARHISOBI",
+    "HISOBOT NATIJASI",
+    "KORRELYATSIYA VA ANOMALIYA",
+    "52-WEEK HIGH",
+    "UNUSUAL VOLUME",
+)
+
+
+def _maybe_crosspost_instagram(html_text: str, image_bytes: bytes | None):
+    if not image_bytes:
+        return
+    try:
+        import instagram_api
+        if not instagram_api.is_configured():
+            return
+        upper = (html_text or "").upper()
+        if any(m in upper for m in _IG_ELIGIBLE_MARKERS):
+            instagram_api.publish_photo(image_bytes, html_text)
+    except Exception as e:  # noqa: BLE001
+        log.warning("Instagram crosspost xatosi (e'tiborsiz qoldirildi): %s", e)
+
+
 def send_post(html_text, image_bytes=None):
     html_text = _ensure_source_and_footer(html_text)
     if image_bytes and _visible_len(html_text) <= CAPTION_LIMIT:
-        return _api(
+        res = _api(
             "sendPhoto",
             data={"chat_id": TELEGRAM_CHANNEL, "caption": html_text, "parse_mode": "HTML"},
             files={"photo": ("marketpulse.jpg", image_bytes, "image/jpeg")},
         )
+        _maybe_crosspost_instagram(html_text, image_bytes)
+        return res
     if image_bytes:
         _api(
             "sendPhoto",
             data={"chat_id": TELEGRAM_CHANNEL},
             files={"photo": ("marketpulse.jpg", image_bytes, "image/jpeg")},
         )
-    return _api(
+    res = _api(
         "sendMessage",
         data={
             "chat_id": TELEGRAM_CHANNEL,
@@ -98,6 +133,8 @@ def send_post(html_text, image_bytes=None):
             "disable_web_page_preview": True,
         },
     )
+    _maybe_crosspost_instagram(html_text, image_bytes)
+    return res
 
 
 def send_media_group(html_text, images_list):

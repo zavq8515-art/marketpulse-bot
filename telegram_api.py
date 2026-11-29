@@ -75,13 +75,14 @@ def _visible_len(html_text):
     return len(re.sub(r"<[^>]+>", "", html_text))
 
 
-# Instagram'ga faqat eng sara vizual ruknlar (infografika, grafik, heatmap, taqvim) avtomatik uzatiladi
+# Instagram uchun eng sara vizual ruknlar (Feed 4:5 + Story 9:16 + tayyor matn)
 _IG_ELIGIBLE_MARKERS = (
     "STOCKS HEATMAP",
     "IQTISODIY TAQVIM",
     "CHORAKLIK HISOBOTLARI",
     "ÇORAKLIK HISOBOTLARI",
     "FEAR &amp; GREED",
+    "FEAR & GREED",
     "TEXNIK TAHLIL GRAFIGI",
     "GIGANTLAR DUELLI",
     "FED STAVKA RADARI",
@@ -91,21 +92,36 @@ _IG_ELIGIBLE_MARKERS = (
     "KORRELYATSIYA VA ANOMALIYA",
     "52-WEEK HIGH",
     "UNUSUAL VOLUME",
+    "MOLIYA AKADEMIYASI",
+    "TOP-5",
+    "PRE-MARKET",
+    "KOMPANIYA TAHLILI",
+    "SMART MONEY",
 )
 
 
 def _maybe_crosspost_instagram(html_text: str, image_bytes: bytes | None):
     if not image_bytes:
         return
+    upper = (html_text or "").upper()
+    if not any(m in upper for m in _IG_ELIGIBLE_MARKERS):
+        return
+
+    # 1. Instagram Studio — tayyor 4:5 Feed + 9:16 Story + 1-tap Caption ni adminga (@MarketpulseZK_bot) yuboradi
+    try:
+        import instagram_studio
+        if instagram_studio.is_enabled():
+            instagram_studio.deliver_to_admin(image_bytes, html_text)
+    except Exception as e:  # noqa: BLE001
+        log.warning("Instagram Studio yetkazish xatosi (e'tiborsiz qoldirildi): %s", e)
+
+    # 2. Ixtiyoriy: agar kelajakda Meta Graph API token ulansa, avtomatik ham joylaydi
     try:
         import instagram_api
-        if not instagram_api.is_configured():
-            return
-        upper = (html_text or "").upper()
-        if any(m in upper for m in _IG_ELIGIBLE_MARKERS):
+        if instagram_api.is_configured():
             instagram_api.publish_photo(image_bytes, html_text)
     except Exception as e:  # noqa: BLE001
-        log.warning("Instagram crosspost xatosi (e'tiborsiz qoldirildi): %s", e)
+        log.warning("Instagram API crosspost xatosi (e'tiborsiz qoldirildi): %s", e)
 
 
 def send_post(html_text, image_bytes=None):
@@ -167,6 +183,9 @@ def send_media_group(html_text, images_list):
     # Agar matn 1024 belgidan oshib birinchi suratga sig'magan bo'lsa, alohida xabar qilib jo'natiladi
     if _visible_len(html_text) > CAPTION_LIMIT:
         send_post(html_text)
+    # Kompaniya spotlight kabi albomlarning asosiy suratini Instagram Studio ga ham yuboramiz
+    if images_list:
+        _maybe_crosspost_instagram(html_text, images_list[0])
     return res
 
 

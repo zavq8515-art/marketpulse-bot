@@ -128,12 +128,18 @@ def _upload_temp_public_url(file_bytes: bytes, filename: str, mime: str) -> str:
     return direct_url
 
 
+def _graph_base(token: str) -> str:
+    """IG... (Instagram Login) yoki EAA... (Facebook Page) tokeniga qarab rasmiy API manzilini tanlaydi."""
+    return "https://graph.instagram.com/v21.0" if (token or "").startswith("IG") else "https://graph.facebook.com/v21.0"
+
+
 def _wait_for_container(creation_id: str, token: str, timeout_sec: int = 90) -> bool:
     """Meta serveri rasm/videoni qayta ishlab bo'lishini (FINISHED) kutadi."""
+    base = _graph_base(token)
     deadline = time.time() + timeout_sec
     while time.time() < deadline:
         r = requests.get(
-            f"{GRAPH_API}/{creation_id}",
+            f"{base}/{creation_id}",
             params={"fields": "status_code,status", "access_token": token},
             timeout=20,
         )
@@ -154,13 +160,14 @@ def publish_photo(image_bytes: bytes, caption_html: str, extra_tags: str = "") -
         return None
 
     try:
+        base = _graph_base(token)
         ig_img = adapt_image_to_4x5(image_bytes)
         public_url = _upload_temp_public_url(ig_img, "marketpulse_ig.jpg", "image/jpeg")
         caption = format_caption_for_instagram(caption_html, extra_tags=extra_tags)
 
         # 1-qadam: Media konteyner yaratish
         r1 = requests.post(
-            f"{GRAPH_API}/{ig_id}/media",
+            f"{base}/{ig_id}/media",
             data={"image_url": public_url, "caption": caption, "access_token": token},
             timeout=30,
         )
@@ -173,7 +180,7 @@ def publish_photo(image_bytes: bytes, caption_html: str, extra_tags: str = "") -
 
         # 2-qadam: Profilga nashr etish
         r2 = requests.post(
-            f"{GRAPH_API}/{ig_id}/media_publish",
+            f"{base}/{ig_id}/media_publish",
             data={"creation_id": creation_id, "access_token": token},
             timeout=30,
         )
@@ -196,13 +203,14 @@ def publish_reel(mp4_path: Path, caption_html: str, extra_tags: str = "#reels #s
         return None
 
     try:
+        base = _graph_base(token)
         video_bytes = Path(mp4_path).read_bytes()
         public_url = _upload_temp_public_url(video_bytes, Path(mp4_path).name, "video/mp4")
         caption = format_caption_for_instagram(caption_html, extra_tags=extra_tags)
 
         # 1-qadam: REELS konteyner yaratish
         r1 = requests.post(
-            f"{GRAPH_API}/{ig_id}/media",
+            f"{base}/{ig_id}/media",
             data={
                 "media_type": "REELS",
                 "video_url": public_url,
@@ -222,7 +230,7 @@ def publish_reel(mp4_path: Path, caption_html: str, extra_tags: str = "#reels #s
 
         # 2-qadam: Reels nashr etish
         r2 = requests.post(
-            f"{GRAPH_API}/{ig_id}/media_publish",
+            f"{base}/{ig_id}/media_publish",
             data={"creation_id": creation_id, "access_token": token},
             timeout=30,
         )
@@ -243,8 +251,9 @@ def check_connection() -> dict:
     token, ig_id = _get_creds()
     if not token or not ig_id:
         return {"ok": False, "error": ".env da IG_ACCESS_TOKEN yoki IG_ACCOUNT_ID kiritilmagan."}
+    base = _graph_base(token)
     r = requests.get(
-        f"{GRAPH_API}/{ig_id}",
+        f"{base}/{ig_id}",
         params={"fields": "id,username,name,followers_count,media_count", "access_token": token},
         timeout=20,
     )

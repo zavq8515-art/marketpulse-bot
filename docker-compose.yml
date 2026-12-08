@@ -1,0 +1,23 @@
+services:
+  marketpulse-bot:
+    build: .
+    container_name: marketpulse-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - TZ=Asia/Tashkent
+      - TELEGRAM_CHANNEL=@MarketPulseZK
+      - ADMIN_CHAT_ID=624921034
+      - IG_STUDIO_ENABLED=true
+      - DRY_RUN=false
+      - CHECK_INTERVAL_MIN=10
+      - QUIET_HOURS=01-07
+      - MAX_POSTS_PER_DAY=50
+      - MAX_POSTS_PER_RUN=3
+      - MIN_GAP_MIN=3
+      - MIN_IMPORTANCE=5
+    volumes:
+      - ./data:/app/data
+    mem_limit: 512m
+    cpus: "0.5"

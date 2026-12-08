@@ -1,0 +1,6 @@
+.git
+__pycache__
+*.pyc
+video_shorts
+data/preview
+data/marketpulse_dryrun.db

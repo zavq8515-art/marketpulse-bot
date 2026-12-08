@@ -1,8 +1,7 @@
 name: MarketPulse Bot
 
 on:
-  schedule:
-    - cron: '*/15 * * * *'
+  # Migrated to 24/7 Hetzner VPS Docker container (marketpulse-bot) — manual trigger kept only as backup
   workflow_dispatch:
 
 permissions:

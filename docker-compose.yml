@@ -9,7 +9,7 @@ services:
       - TZ=Asia/Tashkent
       - TELEGRAM_CHANNEL=@MarketPulseZK
       - ADMIN_CHAT_ID=624921034
-      - IG_STUDIO_ENABLED=true
+      - IG_STUDIO_ENABLED=false
       - DRY_RUN=false
       - CHECK_INTERVAL_MIN=10
       - QUIET_HOURS=01-07

@@ -75,8 +75,8 @@ def produce_video(topic_id: int | None = None, publish: bool = True, save_previe
         shutil.rmtree(job_dir, ignore_errors=True)
 
 
-# Har kuni 13:00 Toshkent vaqtida qo'shimcha 4-video FAQAT Instagram Reels uchun admin botiga boradi!
-IG_BONUS_REEL_HOURS = (13,)
+# Admin DM Instagram Studio o'chirildi (Instagram to'g'ridan-to'g'ri avtomatlashtirilmoqda)
+IG_BONUS_REEL_HOURS = ()
 
 
 def run_scheduler():

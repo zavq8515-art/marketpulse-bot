@@ -50,8 +50,8 @@ def get_admin_chat_id() -> str:
 
 
 def is_enabled() -> bool:
-    val = os.getenv("IG_STUDIO_ENABLED", "true").strip().lower()
-    return val not in ("0", "false", "no", "off") and bool(TELEGRAM_BOT_TOKEN and get_admin_chat_id())
+    val = os.getenv("IG_STUDIO_ENABLED", "false").strip().lower()
+    return val in ("1", "true", "yes", "on") and bool(TELEGRAM_BOT_TOKEN and get_admin_chat_id())
 
 
 def _strip_html(raw: str) -> str:

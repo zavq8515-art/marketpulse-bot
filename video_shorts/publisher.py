@@ -36,7 +36,7 @@ def _format_reels_caption(html_text: str) -> str:
 def _deliver_reel_to_admin(mp4_path: Path, caption_html: str, duration_sec: int):
     """Tayyor 9:16 Reels MP4 va 1-tap nusxalanadigan izohni adminga (@MarketpulseZK_bot) yuboradi."""
     admin_id = os.getenv("ADMIN_CHAT_ID", DEFAULT_ADMIN_CHAT_ID).strip()
-    if not admin_id or os.getenv("IG_STUDIO_ENABLED", "true").strip().lower() in ("0", "false", "no"):
+    if not admin_id or os.getenv("IG_STUDIO_ENABLED", "false").strip().lower() not in ("1", "true", "yes", "on"):
         return
     try:
         with open(mp4_path, "rb") as vf:
@@ -115,11 +115,12 @@ def send_video(mp4_path: Path, caption_html: str, duration_sec: int, admin_only:
     # 1. Admin shaxsiy chatiga Instagram Reels paketi yuborish
     _deliver_reel_to_admin(mp4_path, text, duration_sec)
 
-    # 2. Ixtiyoriy: agar kelajakda Meta Graph API ulansa, avtomatik ham joylaydi
+    # 2. Rasmiy Meta Graph API ulangan bo'lsa, 60 soniyalik HD videoni avtomatik REELS + STORY qilib joylaydi
     try:
         import instagram_api
         if instagram_api.is_configured():
-            instagram_api.publish_reel(mp4_path, text)
+            instagram_api.maybe_refresh_token()
+            instagram_api.publish_reel(mp4_path, text, also_story=True)
     except Exception as e:
         log.warning("Instagram Reel crosspost xatosi (Telegramga ta'sir qilmaydi): %s", e)
 
